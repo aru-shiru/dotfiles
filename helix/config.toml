@@ -1,4 +1,4 @@
-theme = "carbonfox"
+theme = "tokyonight"
 
 [editor]
 line-number = "relative"
@@ -12,3 +12,11 @@ select = "underline"
 [editor.file-picker]
 hidden = false
 
+
+# Ctrl-g: open lazygit. Uses a tmux popup when in tmux, fullscreen otherwise.
+# Blocks Helix while open, so save first; edits made in lazygit need :reload-all.
+[keys.normal]
+C-g = [
+  ":insert-output if [ -n \"$TMUX\" ]; then tmux display-popup -E -w 95%% -h 95%% -d \"$PWD\" lazygit; else lazygit >/dev/tty; printf '\\033[?1049h\\033[?2004h' >/dev/tty; fi",
+  ":redraw",
+]
