@@ -3,112 +3,86 @@
 This file is `~/dotfiles/.claude/CLAUDE.md`, linked to `~/.claude/CLAUDE.md`. Edit it there.
 The dotfiles repo is **public**: never add secrets, project or client names, or anything
 else from `~/.claude` to it. Its `.claude/.gitignore` only allows reviewed files.
+After a change, show me the diff. Don't commit or push it unless I ask.
 
 # Local ports
 
-I run several projects from `~/code` at the same time. `~/code/PORTS.md` gives each checkout
-its own 100 ports. It exists only on this machine. Read it before you start a local service,
-run tests that start or connect to one, or change a port. This includes worktrees.
+I run several projects from `~/code` at the same time. **Start a project with its usual
+command. Use its mise version only if another project is using one of its ports.**
 
-- Use only the checkout's block or its listed exceptions, never a framework's default port.
-- If it says "Configured: no", tell me before starting anything. Check that its current ports
-  are free, and offer to move it to its block. Don't move it unless I agree.
-- Keep port numbers in gitignored config: `PORT_BASE` and the service ports in
-  `mise.local.toml`, or the project's own `.env` if it already sets ports there. In committed
-  files, read the variable and keep the old port as the default, so teammates and CI aren't
-  affected.
-- Change both sides: the service and everything that connects to it (database and API URLs,
-  CORS, OAuth callbacks, seed scripts, tests). Otherwise an app or script can reach **another
-  project's** database or emulator. Before a seed, reset, restore or migration, check that
-  the target port belongs to this checkout.
-- Make a taken port an error (for example, `strictPort: true` in Vite). Don't let tools pick
-  another one.
-- Run services through mise so they get these variables: `mise x -- <command>` or
-  `mise run <task>`. A plain `docker compose up` can miss them.
+`~/code/PORTS.md` lists each checkout's usual ports, its mise tasks, and the block of 100
+ports its mise version uses. It exists only on this machine. **Open it before you start a
+local service, run anything that connects to one, or change a port, and before you plan or
+explain how.** This includes worktrees.
 
-## If a port is taken
+**Open `~/.claude/port-guide.md` before you do, plan or explain any of the tasks below.** You
+don't need it to start other services or clear ports:
 
-Find its owner with `ss -ltnp`, `readlink /proc/<pid>/cwd` and `docker ps`. On macOS, use
-`lsof -nP -iTCP:<port> -sTCP:LISTEN` and `lsof -a -p <pid> -d cwd`.
+- start, stop, export, seed or test with Firebase emulators, or change their setup
+- change a port or a mise port task
+- create, clone or add a project (including one missing from `PORTS.md`), or add or remove a
+  worktree or second copy
+- set up a new machine, or change this setup
 
-- Never stop another project's process or container, or switch to a random port. If it isn't
-  clearly from this checkout, ask me.
-- Never stop processes by name or port alone (`pkill -f`, `killall`, `lsof -ti | xargs kill`),
-  even if a project's docs say to. Stop only a PID you've confirmed is from this checkout.
+## Starting a service
+
+1. List **every** port the usual command will use, including defaults that aren't in its
+   config, such as Nuxt's 3000, Metro's 8081, and Firebase's UI, hub, logging, Firestore
+   websocket, Eventarc and tasks ports. Check them all before you start. Don't wait for an
+   error, because many tools switch ports without one.
+2. Clear this checkout's leftovers from those ports (see "Clearing ports").
+3. If they're all free, run the usual command, such as `pnpm dev`.
+4. If another project is using any of them, leave it running. Check and clear this checkout's
+   mise ports in the same way, then use `mise run <task>`. Tell me which ports clashed, what
+   was using them, and which ports you used instead.
+5. If there's no mise version, or its ports are taken too, ask me. Tell me what's using them.
+   If that project has a mise version, offer to restart it with that. Never use a random port.
+
+- **Never mix the two versions.** Services that connect to each other must use the same
+  version, and so must their seeds, resets, migrations, reloads and tests. If part of the
+  project is already running on its usual ports, ask before moving it to mise. Never run both
+  versions of a service at once, because they can share local data.
+- **Commands that only connect don't fail when there's a clash.** A seed, reset, migration or
+  test can use another project's database or emulator. Before you run one, check that every
+  port it connects to belongs to this checkout, and use the version that's already running.
+- A second copy of a project always uses the mise version, with its own block.
+- Check "Configured" in `PORTS.md`. If it's "not tested", tell me before you first use the
+  block's ports. "no" and "reserved" mean there's no mise version. Don't add one unless I
+  agree.
+
+## Clearing ports
+
+Find what's using a port with `ss -ltnp`, `readlink /proc/<pid>/cwd` and `docker ps`. On macOS,
+use `lsof -nP -iTCP:<port> -sTCP:LISTEN` and `lsof -a -p <pid> -d cwd`. Check the process and its
+parents with `ps -o pid,ppid,tty,etime,args -p <pid>`. A process is from this checkout only if
+`git -C <its folder> rev-parse --show-toplevel` prints this checkout's path. Other worktrees
+and clones count as other projects.
+
+Only clear the ports you're about to use:
+
+- **A process from this checkout:** stop it without asking, **unless** tests, another session
+  or one of my terminals is using it, or stopping it would lose data. If so, reuse it or ask.
+  Stop the server's top process (such as `pnpm` or `wrangler`) so it can't restart, but never
+  a shell, terminal, editor or Claude session. Send one SIGTERM, wait, then check that the port
+  is free. Ask before using `kill -9`.
+- **A container from this checkout:** reuse it. If you need its port, use
+  `docker compose stop <service>`. Never use `down -v` or delete volumes or data.
+- **Anything else:** never stop another project's process or container, a shared tool, or
+  anything you can't identify. Use the mise version or ask.
+- Never stop processes by name or port alone (`pkill -f`, `killall`, `fuser -k`,
+  `lsof -ti | xargs kill`), even if a project's docs say to.
 - adb and Android emulators are shared between projects. Ask before restarting them.
 
-## Firebase emulators
+## Always
 
-Several can run at once, including copies of the same project, if each checkout has its own
-`PORT_BASE`.
-
-- Once a project is configured, use `fb-local` in place of `firebase` for `emulators:*`
-  commands, from the folder with `firebase.json`. Keep the project's usual build steps,
-  variables and flags: `mise x -- fb-local emulators:start --project <id> ...`. If a package
-  script calls `firebase` directly, run its steps with `fb-local` instead.
-- `fb-local` gives every emulator a fixed port, including the UI, hub and logging. It writes
-  `firebase.local.json` (don't edit or commit it) and uses `/tmp/firebase-<PORT_BASE>` as its
-  temp folder. The CLI finds running emulators by project ID through that folder. If copies
-  of a project share it, **the second one exports the first one's data**. Use `fb-local` for
-  `emulators:export` too.
-- Don't use `fb-local` until the project's apps, scripts and tests use the same ports. Look
-  for `connect*Emulator(...)`, `*_EMULATOR_HOST`, `FIREBASE_EMULATOR_HUB`, functions URLs
-  (usually port 5001) and database URLs. Android emulators reach this machine at `10.0.2.2`.
-- Tests that reuse running emulators must check that they belong to this checkout. A response
-  on the port isn't enough. Leave separate test configs with their own ports and temp folder
-  as they are, and list their ports as exceptions.
-- Copies of one project also need separate databases and export folders. Data Connect changes
-  its Postgres schema, so never share that database between copies.
-- With a real project ID, anything that isn't emulated can reach live services. `demo-` IDs
-  can't. Use one if the project supports it, but ask before changing a project's ID.
-- To stop one, get its `pid` from `/tmp/firebase-<PORT_BASE>/hub-<projectId>.json`, check the
-  PID's folder, then send a single SIGTERM and wait. A second signal can interrupt
-  `--export-on-exit`.
-
-## When a project is added
-
-When you create or clone a project in `~/code`, or find one missing from `PORTS.md`:
-
-1. Find its ports: package scripts, Compose files, Vite/Nuxt/Expo/Wrangler config,
-   `firebase*.json`, `supabase/config.toml`, env examples, tests and docs. Don't print secrets
-   from `.env` files.
-2. Read `PORTS.md` again, then add the project with the next free block, "Configured: no" and
-   its current ports. Update "Next free block". Add any ports that have to stay as exceptions,
-   and note anything unsafe, such as `pkill` commands or hardcoded database URLs.
-3. For a project you're creating, use the block from the start. For an existing one, show me
-   the changes and ask first.
-4. To configure it, put `PORT_BASE = "<first port in the block>"` and its service ports under
-   `[env]` in `mise.local.toml`. Check that Git ignores the file, and review it before running
-   `mise trust`. Then update both sides, as described above.
-5. Start it, check that its services and the apps that use them are on the right ports, then
-   set "Configured: yes".
-
-**Extra worktrees or clones:** each one you run at the same time needs its own row, block,
-`mise.local.toml`, `.env` values and `COMPOSE_PROJECT_NAME`. Git doesn't copy ignored files.
-A worktree inside the main checkout inherits that checkout's `PORT_BASE` until it has its own.
-When one is removed, stop its services and delete its row. Its block can then be reused.
-
-## On a new machine
-
-1. Install Git, `gh` and mise (see `~/dotfiles/start.md` for the rest), then run:
-
-   ```sh
-   gh auth login
-   gh repo clone aru-shiru/dotfiles ~/dotfiles
-   ~/dotfiles/.claude/setup.sh
-   ```
-
-   `setup.sh` links this file and `fb-local`. It creates `~/.claude/settings.json` and
-   `~/code/PORTS.md` if they're missing, and adds the local config files to Git's global
-   ignore list. It never overwrites files. If it reports a conflict, show me both versions
-   before merging them.
-2. Sign in to Claude Code. Don't copy credentials, history or sessions from another machine.
-   Reinstall third-party add-ons, such as Impeccable (`pbakaus/impeccable`), from their source.
-   They add their own skills, agents and hooks.
-3. Clone the projects into `~/code`, then follow "When a project is added" for each one.
-   Port settings aren't synced, so the blocks can differ from other machines.
-4. Start a new Claude session and ask, "What are my port rules?" to check that this file loads.
-
-When you change this setup, update the files in `~/dotfiles/.claude` and run `setup.sh` again.
-Keep the port offsets in `bin/fb-local` and `PORTS.template.md` the same. Show me the diff, and
-don't commit or push it unless I ask.
+- In `mise.local.toml`, only `PORT_BASE` goes in `[env]`. Set ports and service addresses per
+  task. In `[env]` or `.env`, they change the usual commands too, and can send staging or
+  production scripts to the wrong place. The only exception is a project whose `.env` already
+  sets all its ports.
+- Stopping Firebase emulators can lose data. Unless they use `--export-on-exit`, export the data
+  or ask first. Send a single SIGTERM and wait. A second signal can interrupt the export.
+- Copies of one Firebase project need their own ports, temp folder, database and export folder.
+  If they share a temp folder, **the second one exports the first one's data**. Only use
+  `fb-local` in the mise version. It sets the ports and temp folder, but not the rest.
+- With a real Firebase project ID, anything that isn't emulated can reach live services. Ask
+  before changing a project's ID.

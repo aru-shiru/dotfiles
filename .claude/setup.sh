@@ -41,6 +41,7 @@ ignore() {
 }
 
 link "$src/CLAUDE.md" "$HOME/.claude/CLAUDE.md"
+link "$src/port-guide.md" "$HOME/.claude/port-guide.md"
 link "$src/bin/fb-local" "$HOME/.local/bin/fb-local"
 
 # Copied, not linked: Claude Code and its add-ons change settings.json on each machine,

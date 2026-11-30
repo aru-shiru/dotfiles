@@ -4,6 +4,7 @@
 !.gitignore
 !CLAUDE.md
 !PORTS.template.md
+!port-guide.md
 !settings.json
 !setup.sh
 !bin/

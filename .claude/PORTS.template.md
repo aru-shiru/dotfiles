@@ -5,12 +5,28 @@ dotfiles repo. Blocks don't need to match other machines.
 
 ## Blocks (100 ports each)
 
-"Configured" means the services **and everything that connects to them** use the block.
+Use a project's usual command first. Use its mise version only if another project is using
+one of its usual ports (see "Starting a service" in CLAUDE.md). The block is for the mise
+version.
 
-| Checkout | Block | Configured | Current ports if not configured |
-|----------|-------|------------|---------------------------------|
+"Configured" means there's a mise version, and its services **and everything that connects to
+them** use the block:
+
+- **yes:** set up and tested
+- **not tested:** set up, but the block's ports haven't been used yet. Tell me before the first
+  time.
+- **no:** no mise version yet. If there's a clash, ask me.
+- **reserved:** no mise version, because a team shares the project. Don't change its ports.
+
+| Checkout | Block | Configured | Ports (usual → mise) |
+|----------|-------|------------|----------------------|
 
 Next free block: 20000 (stay below 32768, where Linux's temporary ports start)
+
+## Commands
+
+| Project | Usual (first) | mise (only if there's a clash) |
+|---------|---------------|--------------------------------|
 
 ## Offsets
 
