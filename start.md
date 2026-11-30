@@ -56,3 +56,11 @@ apt install tmux
 ```
 git clone https://github.com/aru-shiru/dotfiles.git
 ```
+
+8. Set up Claude Code
+```
+# run this from the folder you cloned dotfiles into
+# it links to files in the clone, so keep the clone where it is
+./dotfiles/.claude/setup.sh
+```
+Then follow "On a new machine" in `.claude/CLAUDE.md`.

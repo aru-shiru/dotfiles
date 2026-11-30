@@ -1,0 +1,47 @@
+#!/usr/bin/env bash
+# Run Firebase emulator commands on this checkout's own ports (PORT_BASE + 60-75).
+# Usage: mise x -- fb-local emulators:start [the project's usual flags]
+set -euo pipefail
+
+case "${1:-}" in
+  emulators:*) ;;
+  *) echo "fb-local: only emulators:* commands are allowed; use firebase for the rest" >&2; exit 2 ;;
+esac
+: "${PORT_BASE:?Set PORT_BASE in mise.local.toml (see ~/code/PORTS.md)}"
+[ -f firebase.json ] || { echo "fb-local: run this from the folder with firebase.json" >&2; exit 2; }
+
+# firebase.json can't read environment variables, so write a local copy. It must sit
+# next to firebase.json: the CLI resolves paths and .firebaserc from its folder.
+node - <<'JS'
+const fs = require("node:fs");
+const base = Number(process.env.PORT_BASE);
+if (!Number.isInteger(base) || base < 1024 || base > 65000) {
+  console.error(`fb-local: invalid PORT_BASE "${process.env.PORT_BASE}"`);
+  process.exit(2);
+}
+// Keep in sync with PORTS.template.md
+const offsets = {
+  ui: 60, hub: 61, logging: 62, auth: 63, firestore: 64, storage: 66,
+  functions: 67, pubsub: 68, eventarc: 69, tasks: 70, dataconnect: 71,
+  hosting: 72, database: 73, apphosting: 75,
+};
+const config = JSON.parse(fs.readFileSync("firebase.json", "utf8"));
+const emulators = (config.emulators ??= {});
+// These start even when firebase.json doesn't list them
+const implicit = new Set(["ui", "hub", "logging"]);
+if (emulators.functions) implicit.add("eventarc").add("tasks");
+for (const [name, offset] of Object.entries(offsets)) {
+  if (emulators[name] || implicit.has(name)) {
+    emulators[name] = { ...emulators[name], port: base + offset };
+  }
+}
+if (emulators.firestore) emulators.firestore.websocketPort = base + 65;
+if (emulators.dataconnect) emulators.dataconnect.postgresPort = base + 74;
+fs.writeFileSync("firebase.local.json", `${JSON.stringify(config, null, 2)}\n`);
+JS
+
+# The CLI finds running emulators through $TMPDIR/hub-<projectId>.json. If two copies of
+# a project share it, the second one exports the first one's data.
+export TMPDIR="/tmp/firebase-$PORT_BASE"
+mkdir -p -m 700 "$TMPDIR"
+exec firebase "$@" --config firebase.local.json

@@ -1,0 +1,10 @@
+# This repo is public. Ignore everything, then allow only reviewed files.
+# Never allow credentials, history, projects, sessions or settings.local.json.
+*
+!.gitignore
+!CLAUDE.md
+!PORTS.template.md
+!settings.json
+!setup.sh
+!bin/
+!bin/fb-local
