@@ -69,7 +69,19 @@ sudo apt update
 sudo apt install helix
 ```
 
-7. Install tmux
+7. Install zed editor and its cli
+```
+# Mac
+# the cask also links the `zed` command into /opt/homebrew/bin
+brew install --cask zed
+
+# Debian
+# installs the app and puts the `zed` command in ~/.local/bin
+curl -f https://zed.dev/install.sh | sh
+echo 'export PATH="$HOME/.local/bin:$PATH"' >> $ZDOTDIR/.zshrc
+```
+
+8. Install tmux
 ```
 # Mac
 brew install tmux
@@ -78,12 +90,12 @@ brew install tmux
 apt install tmux
 ```
 
-8. Clone dotfiles
+9. Clone dotfiles
 ```
 git clone https://github.com/aru-shiru/dotfiles.git
 ```
 
-9. Install mise
+10. Install mise
 ```
 # Mac
 brew install mise
@@ -103,7 +115,7 @@ cp ./dotfiles/mise.config.toml ~/.config/mise/config.toml
 mise install
 ```
 
-10. Set up Claude Code
+11. Set up Claude Code
 ```
 # run this from the folder you cloned dotfiles into
 # it links to files in the clone, so keep the clone where it is
