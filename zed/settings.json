@@ -1,0 +1,70 @@
+// Zed settings
+//
+// For information on how to configure Zed, see the Zed
+// documentation: https://zed.dev/docs/configuring-zed
+//
+// To see all of Zed's default settings without changing your
+// custom settings, run `zed: open default settings` from the
+// command palette (cmd-shift-p / ctrl-shift-p)
+{
+  "diagnostics": {
+    "button": false,
+  },
+  "collaboration_panel": {
+    "button": false,
+  },
+  "indent_guides": {
+    "enabled": false,
+  },
+  "soft_wrap_indent": "same",
+  "toolbar": {
+    "quick_actions": true,
+  },
+  "relative_line_numbers": "enabled",
+  "gutter": {
+    "runnables": true,
+    "line_numbers": true,
+  },
+  "which_key": {
+    "enabled": true,
+  },
+  "show_wrap_guides": false,
+  "project_panel": {
+    "button": true,
+  },
+  "tab_bar": {
+    "show": false,
+  },
+  "buffer_line_height": "comfortable",
+  "buffer_font_weight": 400.0,
+  "buffer_font_family": "Fira Code",
+  "autosave": "on_focus_change",
+  "helix_mode": true,
+  "agent_servers": {
+    "cursor": {
+      "type": "registry",
+    },
+    "claude-acp": {
+      "type": "registry",
+    },
+  },
+  "ui_font_size": 16,
+  "buffer_font_size": 14.0,
+  "theme": {
+    "mode": "system",
+    "light": "One Light",
+    "dark": "Gruvbox Dark Soft",
+  },
+  "language_servers": ["!eslint", "..."],
+  "languages": {
+    "TypeScript": {
+      "language_servers": ["!eslint", "..."],
+    },
+    "TSX": {
+      "language_servers": ["!eslint", "..."],
+    },
+    "JavaScript": {
+      "language_servers": ["!eslint", "..."],
+    },
+  },
+}
