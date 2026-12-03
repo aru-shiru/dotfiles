@@ -130,6 +130,22 @@ curl https://mise.run | sh
 echo 'eval "$(~/.local/bin/mise activate zsh)"' >> $ZDOTDIR/.zshrc
 ```
 
+In `.zshrc`, put any line that adds a tool to PATH above `mise activate` if a project can
+also pin that tool in its `mise.toml`, such as the Google Cloud SDK. A line below it puts
+the tool in front of mise, so the project's pinned version is skipped. Don't add mise's install folders
+(like `~/.local/share/mise/installs/python/3.14.3/bin`) to PATH by hand: mise already adds
+the active versions.
+```
+# Google Cloud SDK (Mac, from `brew install --cask gcloud-cli`), above mise activate
+source /opt/homebrew/share/google-cloud-sdk/path.zsh.inc
+source /opt/homebrew/share/google-cloud-sdk/completion.zsh.inc
+
+eval "$(mise activate zsh)"
+
+# gcloud runs on mise's python, so this goes below mise activate
+export CLOUDSDK_PYTHON="$(which python)"
+```
+
 Then restart the shell and install every tool from the dotfiles config
 ```
 mkdir -p ~/.config/mise
