@@ -19,16 +19,23 @@ sh -c "$(curl -fsSL https://raw.githubusercontent.com/ohmyzsh/ohmyzsh/master/too
 git clone https://github.com/zsh-users/zsh-autosuggestions ${ZSH_CUSTOM:-~/.oh-my-zsh/custom}/plugins/zsh-autosuggestions
 git clone https://github.com/zsh-users/zsh-syntax-highlighting.git ${ZSH_CUSTOM:-~/.oh-my-zsh/custom}/plugins/zsh-syntax-highlighting
 
+git clone https://github.com/marlonrichert/zsh-autocomplete.git ~/.zsh/zsh-autocomplete
+
 # update .zshrc
 plugins=(git zsh-autosuggestions zsh-syntax-highlighting)
+
+# and add this near the end of .zshrc
+source $HOME/.zsh/zsh-autocomplete/zsh-autocomplete.plugin.zsh
 ```
 
 4. Config zsh
 ```
 # create .zshenv file and paste this
 export ZDOTDIR="$HOME/.config/zsh"
+export EDITOR=hx
 
 # move the zsh config to .config folder
+mkdir -p $HOME/.config/zsh
 mv $HOME/.zshrc $HOME/.config/zsh/.zshrc
 ```
 
@@ -90,12 +97,27 @@ brew install tmux
 apt install tmux
 ```
 
-9. Clone dotfiles
+9. Configure git
+```
+# Mac
+brew install git-lfs
+
+# Debian
+sudo apt install git-lfs
+
+git config --global user.name "Muhammad Dzul Arsyil"
+git config --global user.email "dzularsyil.muhammad@gmail.com"
+git config --global init.defaultBranch main
+git config --global pull.rebase true
+git lfs install
+```
+
+10. Clone dotfiles
 ```
 git clone https://github.com/aru-shiru/dotfiles.git
 ```
 
-10. Install mise
+11. Install mise
 ```
 # Mac
 brew install mise
@@ -115,7 +137,7 @@ cp ./dotfiles/mise.config.toml ~/.config/mise/config.toml
 mise install
 ```
 
-11. Set up Claude Code
+12. Set up Claude Code
 ```
 # run this from the folder you cloned dotfiles into
 # it links to files in the clone, so keep the clone where it is
