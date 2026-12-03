@@ -41,9 +41,6 @@
   "autosave": "on_focus_change",
   "helix_mode": true,
   "agent_servers": {
-    "cursor": {
-      "type": "registry",
-    },
     "claude-acp": {
       "type": "registry",
     },
