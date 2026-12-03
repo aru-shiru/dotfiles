@@ -57,7 +57,27 @@ apt install tmux
 git clone https://github.com/aru-shiru/dotfiles.git
 ```
 
-8. Set up Claude Code
+8. Install mise
+```
+# Mac
+brew install mise
+echo 'eval "$(mise activate zsh)"' >> $ZDOTDIR/.zshrc
+
+# Debian
+# build tools for compiling runtimes, see the notes at the top of mise.config.toml
+sudo apt install build-essential
+curl https://mise.run | sh
+echo 'eval "$(~/.local/bin/mise activate zsh)"' >> $ZDOTDIR/.zshrc
+```
+
+Then restart the shell and install every tool from the dotfiles config
+```
+mkdir -p ~/.config/mise
+cp ./dotfiles/mise.config.toml ~/.config/mise/config.toml
+mise install
+```
+
+9. Set up Claude Code
 ```
 # run this from the folder you cloned dotfiles into
 # it links to files in the clone, so keep the clone where it is
