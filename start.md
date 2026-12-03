@@ -117,7 +117,56 @@ git lfs install
 git clone https://github.com/aru-shiru/dotfiles.git
 ```
 
-11. Install mise
+11. Install kitty terminal
+
+Both use the official installer from kitty's author. Run the commands from the folder you
+cloned dotfiles into, because they link the config from there.
+
+Ubuntu / Linux (installs to ~/.local/kitty.app)
+```
+sudo apt install curl xz-utils unzip fontconfig
+curl -L https://sw.kovidgoyal.net/kitty/installer.sh | sh /dev/stdin launch=n
+
+# put kitty and kitten on PATH (~/.local/bin is on PATH from the zed step)
+mkdir -p ~/.local/bin ~/.local/share/applications
+ln -sf ~/.local/kitty.app/bin/kitty ~/.local/kitty.app/bin/kitten ~/.local/bin/
+
+# add kitty to the app launcher, opening maximized like on the Mac
+cp ~/.local/kitty.app/share/applications/kitty.desktop ~/.local/kitty.app/share/applications/kitty-open.desktop ~/.local/share/applications/
+sed -i "s|Icon=kitty|Icon=$HOME/.local/kitty.app/share/icons/hicolor/256x256/apps/kitty.png|g" ~/.local/share/applications/kitty*.desktop
+sed -i "s|Exec=kitty|Exec=$HOME/.local/kitty.app/bin/kitty|g" ~/.local/share/applications/kitty*.desktop
+sed -i "s|^Exec=\(.*/kitty\)$|Exec=\1 --start-as=maximized|" ~/.local/share/applications/kitty.desktop
+
+# the font
+mkdir -p ~/.local/share/fonts/MonaspiceNerdFont
+curl -fL -o /tmp/Monaspace.zip https://github.com/ryanoasis/nerd-fonts/releases/latest/download/Monaspace.zip
+unzip -o /tmp/Monaspace.zip -d ~/.local/share/fonts/MonaspiceNerdFont
+fc-cache -f
+
+# the config
+mkdir -p ~/.config/kitty
+ln -sf "$PWD/dotfiles/kitty/kitty.conf" ~/.config/kitty/kitty.conf
+```
+
+Mac (installs to /Applications/kitty.app)
+```
+curl -L https://sw.kovidgoyal.net/kitty/installer.sh | sh /dev/stdin launch=n
+
+# put kitty and kitten on PATH
+ln -sf /Applications/kitty.app/Contents/MacOS/kitty /Applications/kitty.app/Contents/MacOS/kitten ~/.local/bin/
+
+# the font
+brew install --cask font-monaspice-nerd-font
+
+# the config, and open maximized when launched from the Dock, Finder or Spotlight
+mkdir -p ~/.config/kitty
+ln -sf "$PWD/dotfiles/kitty/kitty.conf" ~/.config/kitty/kitty.conf
+ln -sf "$PWD/dotfiles/kitty/macos-launch-services-cmdline" ~/.config/kitty/macos-launch-services-cmdline
+```
+
+To update kitty later, run the installer again.
+
+12. Install mise
 ```
 # Mac
 brew install mise
@@ -153,7 +202,7 @@ cp ./dotfiles/mise.config.toml ~/.config/mise/config.toml
 mise install
 ```
 
-12. Set up Claude Code
+13. Set up Claude Code
 ```
 # run this from the folder you cloned dotfiles into
 # it links to files in the clone, so keep the clone where it is
