@@ -32,7 +32,33 @@ export ZDOTDIR="$HOME/.config/zsh"
 mv $HOME/.zshrc $HOME/.config/zsh/.zshrc
 ```
 
-5. Install helix editor
+5. Set the prompt theme
+```
+# in $ZDOTDIR/.zshrc, above `source $ZSH/oh-my-zsh.sh`
+ZSH_THEME="agnoster"
+
+# hide user@hostname in the prompt
+DEFAULT_USER=$USER
+
+# agnoster colors from the gruvbox dark palette, to match tmux and helix
+AGNOSTER_DIR_FG='#282828'
+AGNOSTER_DIR_BG='#83a598'          # blue
+AGNOSTER_CONTEXT_FG='#ebdbb2'
+AGNOSTER_CONTEXT_BG='#3c3836'      # bg1, same as the tmux status bar
+AGNOSTER_GIT_CLEAN_FG='#282828'
+AGNOSTER_GIT_CLEAN_BG='#b8bb26'    # green
+AGNOSTER_GIT_DIRTY_FG='#282828'
+AGNOSTER_GIT_DIRTY_BG='#fabd2f'    # yellow, same as the active tmux tab
+AGNOSTER_VENV_FG='#282828'
+AGNOSTER_VENV_BG='#8ec07c'         # aqua
+AGNOSTER_STATUS_FG='#ebdbb2'
+AGNOSTER_STATUS_BG='#3c3836'
+AGNOSTER_STATUS_RETVAL_FG='#fb4934' # red
+AGNOSTER_STATUS_ROOT_FG='#fabd2f'
+AGNOSTER_STATUS_JOB_FG='#8ec07c'
+```
+
+6. Install helix editor
 ```
 # Mac
 brew install helix
@@ -43,7 +69,7 @@ sudo apt update
 sudo apt install helix
 ```
 
-6. Install tmux
+7. Install tmux
 ```
 # Mac
 brew install tmux
@@ -52,12 +78,12 @@ brew install tmux
 apt install tmux
 ```
 
-7. Clone dotfiles
+8. Clone dotfiles
 ```
 git clone https://github.com/aru-shiru/dotfiles.git
 ```
 
-8. Install mise
+9. Install mise
 ```
 # Mac
 brew install mise
@@ -77,7 +103,7 @@ cp ./dotfiles/mise.config.toml ~/.config/mise/config.toml
 mise install
 ```
 
-9. Set up Claude Code
+10. Set up Claude Code
 ```
 # run this from the folder you cloned dotfiles into
 # it links to files in the clone, so keep the clone where it is
