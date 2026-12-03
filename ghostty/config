@@ -1,7 +1,7 @@
-theme = carbonfox
+theme = Gruvbox Dark
 shell-integration = zsh
 font-size = 13
-font-family = "Fira Code"
+font-family = "MonaspiceNe Nerd Font"
 background-blur-radius = 20
 mouse-hide-while-typing = true
 window-decoration = true
