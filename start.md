@@ -24,7 +24,9 @@ git clone https://github.com/marlonrichert/zsh-autocomplete.git ~/.zsh/zsh-autoc
 # update .zshrc
 plugins=(git zsh-autosuggestions zsh-syntax-highlighting)
 
-# and add this near the end of .zshrc
+# and add this right above `source $ZSH/oh-my-zsh.sh`, not near the end.
+# Oh My Zsh runs compinit; if zsh-autocomplete loads after it, it deletes and
+# rebuilds the completion dump on every shell start (~2-3s before you can type).
 source $HOME/.zsh/zsh-autocomplete/zsh-autocomplete.plugin.zsh
 ```
 
